@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-title">
+        📅 Calendario de Actividades Escolares
+        <button onclick="document.getElementById('formActividad').style.display='block'" class="btn btn-primary" style="margin-left: auto;">➕ Nueva Actividad</button>
+    </div>
+    
+    <!-- Formulario para nueva actividad -->
+    <div id="formActividad" style="display: none; margin-bottom: 20px;">
+        <div class="card">
+            <h3>📝 Nueva Actividad</h3>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Título</label>
+                    <input type="text" name="titulo" required>
+                </div>
+                <div class="form-group">
+                    <label>Tipo</label>
+                    <select name="tipo" required>
+                        <option value="inscripcion">📝 Inscripción</option>
+                        <option value="examen">📚 Examen</option>
+                        <option value="festivo">🎉 Día Festivo</option>
+                        <option value="reunion">👥 Reunión</option>
+                        <option value="evento">🎪 Evento Especial</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Fecha</label>
+                    <input type="date" name="fecha" required>
+                </div>
+                <div class="form-group">
+                    <label>Paralelo (opcional)</label>
+                    <select name="paralelo_id">
+                        <option value="">Todos</option>
+                        {% for paralelo in paralelos %}
+                        <option value="{{ paralelo.id }}">{{ paralelo.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <textarea name="descripcion" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">💾 Guardar</button>
+                <button type="button" onclick="document.getElementById('formActividad').style.display='none'" class="btn btn-orange">❌ Cancelar</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Próximas Actividades -->
+    <div class="card">
+        <h3>🌟 Próximas Actividades (30 días)</h3>
+        <div class="table-container">
+            <table class="table">
+                <thead><tr><th>Fecha</th><th>Título</th><th>Tipo</th><th>Paralelo</th><th>Acciones</th></tr></thead>
+                <tbody>
+                    {% for actividad in proximas %}
+                    <tr>
+                        <td><strong>{{ actividad.fecha|date:"d/m/Y" }}</strong></td>
+                        <td>{{ actividad.titulo }}</td>
+                        <td>{{ actividad.get_tipo_display }}</td>
+                        <td>{{ actividad.paralelo.nombre|default:"Todos" }}</td>
+                        <td><a href="{% url 'eliminar_actividad' actividad.id %}" onclick="return confirm('¿Eliminar?')" style="color: red;">🗑️</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5">No hay actividades próximas</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Todas las Actividades -->
+    <div class="card">
+        <h3>📋 Todas las Actividades</h3>
+        <div class="table-container">
+            <table class="table">
+                <thead><tr><th>Fecha</th><th>Título</th><th>Tipo</th><th>Paralelo</th><th>Descripción</th><th>Acciones</th></tr></thead>
+                <tbody>
+                    {% for actividad in actividades %}
+                    <tr>
+                        <td>{{ actividad.fecha|date:"d/m/Y" }}</td>
+                        <td>{{ actividad.titulo }}</td>
+                        <td>{{ actividad.get_tipo_display }}</td>
+                        <td>{{ actividad.paralelo.nombre|default:"Todos" }}</td>
+                        <td>{{ actividad.descripcion|truncatechars:50 }}</td>
+                        <td><a href="{% url 'eliminar_actividad' actividad.id %}" onclick="return confirm('¿Eliminar?')" style="color: red;">🗑️</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6">No hay actividades registradas</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-title">
+        📊 Reporte de Registro de Estudiantes
+        <button onclick="window.print()" class="btn btn-orange" style="margin-left: auto;">🖨️ Imprimir</button>
+    </div>
+    
+    <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+        <div class="stat-card">
+            <div class="stat-number">{{ estudiantes|length }}</div>
+            <div class="stat-label">Total Estudiantes</div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h3>📅 Registros por Mes</h3>
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr><th>Mes</th><th>Cantidad Registrados</th></tr>
+                </thead>
+                <tbody>
+                    {% for registro in registros_por_mes %}
+                    <tr>
+                        <td>{{ registro.mes|date:"F Y" }}</td>
+                        <td><strong>{{ registro.total }}</strong> estudiantes</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2">No hay registros</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h3>📋 Lista de Estudiantes Registrados</h3>
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>CI</th>
+                        <th>Nombre Completo</th>
+                        <th>Tutor</th>
+                        <th>Paralelo</th>
+                        <th>Fecha Registro</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for estudiante in estudiantes %}
+                    <tr>
+                        <td>{{ estudiante.carnet_identidad }}</td>
+                        <td>{{ estudiante.nombre_completo }}</td>
+                        <td>{{ estudiante.nombre_tutor|default:"-" }}</td>
+                        <td>{{ estudiante.paralelo.nombre|default:"Sin asignar" }}</td>
+                        <td>{{ estudiante.fecha_registro|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5">No hay estudiantes registrados</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        .navbar, .btn, .logout-form, .alert {
+            display: none !important;
+        }
+        .card {
+            box-shadow: none !important;
+            break-inside: avoid;
+        }
+    }
+</style>
+{% endblock %}

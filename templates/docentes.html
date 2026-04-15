@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Registrar Docente</h2>
+    <form method="post">
+        {% csrf_token %}
+        <input type="text" name="nombre" placeholder="Nombre completo" required style="width: 100%; margin: 5px 0; padding: 8px;"><br>
+        <input type="email" name="email" placeholder="Email" required style="width: 100%; margin: 5px 0; padding: 8px;"><br>
+        <input type="text" name="username" placeholder="Usuario" required style="width: 100%; margin: 5px 0; padding: 8px;"><br>
+        <input type="password" name="password" placeholder="Contraseña" required style="width: 100%; margin: 5px 0; padding: 8px;"><br>
+        <button type="submit" class="btn" style="margin-top: 10px;">Registrar Docente</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Lista de Docentes</h2>
+    <table style="width: 100%;">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Usuario</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for docente in docentes %}
+            <tr>
+                <td>{{ docente.first_name }} {{ docente.last_name }}</td>
+                <td>{{ docente.username }}</td>
+                <td>{{ docente.email }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3">No hay docentes registrados</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

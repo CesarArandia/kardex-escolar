@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-title">
+        📚 Asignar Materias a Docentes
+        <a href="{% url 'crear_materia' %}" class="btn btn-orange" style="margin-left: auto;">➕ Crear Materia</a>
+    </div>
+    
+    <div class="stats-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="card" style="margin: 0;">
+            <h3 style="color: var(--primary-blue); margin-bottom: 20px;">➕ Nueva Asignación</h3>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>📖 Seleccionar Materia</label>
+                    <select name="materia_id" required class="form-control" style="width: 100%; padding: 10px;">
+                        <option value="">-- Seleccione una materia --</option>
+                        {% for materia in materias %}
+                            <option value="{{ materia.id }}">
+                                {{ materia.nombre }} ({{ materia.codigo }}) - Actual: {{ materia.docente_nombre }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>👨‍🏫 Seleccionar Docente</label>
+                    <select name="docente_id" required class="form-control" style="width: 100%; padding: 10px;">
+                        <option value="">-- Seleccione un docente --</option>
+                        {% for docente in docentes %}
+                            <option value="{{ docente.id }}">
+                                {{ docente.first_name }} {{ docente.last_name }} ({{ docente.username }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">✅ Asignar Materia</button>
+            </form>
+        </div>
+        
+        <div class="card" style="margin: 0;">
+            <h3 style="color: var(--primary-blue); margin-bottom: 20px;">📊 Resumen</h3>
+            <div class="stats-grid" style="grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="stat-card" style="padding: 15px;">
+                    <div class="stat-number">{{ docentes|length }}</div>
+                    <div class="stat-label">Docentes</div>
+                </div>
+                <div class="stat-card" style="padding: 15px;">
+                    <div class="stat-number">{{ materias|length }}</div>
+                    <div class="stat-label">Materias</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title">📋 Lista de Materias y Docentes Asignados</div>
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr><th>Código</th><th>Materia</th><th>Docente Asignado</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+                {% for materia in materias %}
+                <tr>
+                    <td>{{ materia.codigo }}</td>
+                    <td><strong>{{ materia.nombre }}</strong></td>
+                    <td>{% if materia.docente_actual %}✅ {{ materia.docente_nombre }}{% else %}❌ Sin asignar{% endif %}</td>
+                    <td>{% if materia.docente_actual %}<a href="{% url 'desasignar_materia' materia.id %}" class="btn btn-orange" style="background: #dc3545; padding: 5px 10px; font-size: 12px;" onclick="return confirm('¿Estás seguro?')">🔄 Desasignar</a>{% else %}<span style="color: #999;">-</span>{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">No hay materias registradas</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

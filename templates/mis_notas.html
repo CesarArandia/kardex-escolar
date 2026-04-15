@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-title">📖 Mis Calificaciones</div>
+    
+    {% if notas %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Materia</th>
+                    <th>Parcial 1</th>
+                    <th>Parcial 2</th>
+                    <th>Parcial 3</th>
+                    <th>Nota Final</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for nota in notas %}
+                <tr>
+                    <td>{{ nota.materia.nombre }}</td>
+                    <td>{{ nota.nota_parcial1|default:'-' }}</td>
+                    <td>{{ nota.nota_parcial2|default:'-' }}</td>
+                    <td>{{ nota.nota_parcial3|default:'-' }}</td>
+                    <td><strong>{{ nota.nota_final|floatformat:2 }}</strong></td>
+                    <td>
+                        {% if nota.nota_final >= 3.0 %}
+                            <span style="color: #28a745;">✅ Aprobado</span>
+                        {% else %}
+                            <span style="color: #dc3545;">❌ Reprobado</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="text-align: center; color: #666;">No hay calificaciones registradas aún.</p>
+    {% endif %}
+</div>
+{% endblock %}

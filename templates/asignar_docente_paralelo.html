@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-title">
+        📚 Asignar Docente a Aula (Paralelo)
+    </div>
+    
+    <div class="stats-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="card">
+            <h3>➕ Nueva Asignación</h3>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>👨‍🏫 Seleccionar Docente</label>
+                    <select name="docente_id" required class="form-control" style="width: 100%; padding: 10px;">
+                        <option value="">-- Seleccione un docente --</option>
+                        {% for docente in docentes %}
+                            <option value="{{ docente.id }}">
+                                {{ docente.first_name }} {{ docente.last_name }} ({{ docente.username }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>🏫 Seleccionar Aula (Paralelo)</label>
+                    <select name="paralelo_id" required class="form-control" style="width: 100%; padding: 10px;">
+                        <option value="">-- Seleccione un aula --</option>
+                        <optgroup label="🏫 PRIMARIA">
+                            {% for p in paralelos_primaria %}
+                            <option value="{{ p.id }}">{{ p.nombre }}</option>
+                            {% endfor %}
+                        </optgroup>
+                        <optgroup label="🎓 SECUNDARIA">
+                            {% for p in paralelos_secundaria %}
+                            <option value="{{ p.id }}">{{ p.nombre }}</option>
+                            {% endfor %}
+                        </optgroup>
+                    </select>
+                    <small>⚠️ El docente será responsable de este aula</small>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">✅ Asignar Docente al Aula</button>
+            </form>
+        </div>
+        
+        <div class="card">
+            <h3>📊 Resumen de Docentes</h3>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Docente</th>
+                            <th>Especialidad</th>
+                            <th>Aula Asignada</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for docente in docentes %}
+                        <tr>
+                            <td><strong>{{ docente.first_name }} {{ docente.last_name }}</strong></td>
+                            <td>{{ docente.username }}</td>
+                            <td>
+                                <span style="color: #ff6b35;">Pendiente</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title">📋 Lista de Aulas y Docentes Asignados</div>
+    
+    <h3>🏫 Primaria</h3>
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr><th>Aula</th><th>Docente Asignado</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+                {% for paralelo in paralelos_primaria %}
+                <tr>
+                    <td><strong>{{ paralelo.nombre }}</strong></td>
+                    <td>
+                        <select id="docente_{{ paralelo.id }}" style="width: 100%; padding: 5px;">
+                            <option value="">-- Asignar docente --</option>
+                            {% for docente in docentes %}
+                            <option value="{{ docente.id }}">{{ docente.first_name }} {{ docente.last_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <td>
+                        <button onclick="asignarDocente({{ paralelo.id }})" class="btn btn-primary" style="padding: 5px 10px;">Asignar</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <h3 style="margin-top: 20px;">🎓 Secundaria</h3>
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr><th>Aula</th><th>Docente Asignado</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+                {% for paralelo in paralelos_secundaria %}
+                <tr>
+                    <td><strong>{{ paralelo.nombre }}</strong></td>
+                    <td>
+                        <select id="docente_{{ paralelo.id }}" style="width: 100%; padding: 5px;">
+                            <option value="">-- Asignar docente --</option>
+                            {% for docente in docentes %}
+                            <option value="{{ docente.id }}">{{ docente.first_name }} {{ docente.last_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <td>
+                        <button onclick="asignarDocente({{ paralelo.id }})" class="btn btn-primary" style="padding: 5px 10px;">Asignar</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function asignarDocente(paraleloId) {
+    const select = document.getElementById(`docente_${paraleloId}`);
+    const docenteId = select.value;
+    
+    if (!docenteId) {
+        alert('Por favor seleccione un docente');
+        return;
+    }
+    
+    // Aquí puedes hacer una petición AJAX para asignar
+    alert(`Docente asignado al aula. Esta funcionalidad se implementará pronto.`);
+}
+</script>
+{% endblock %}

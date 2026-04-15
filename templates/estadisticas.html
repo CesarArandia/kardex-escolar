@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="card">
+    <div class="card-title">
+        📊 Dashboard de Estadísticas
+        <button class="btn btn-orange" onclick="cargarEstadisticas()" style="margin-left: auto;">🔄 Actualizar</button>
+    </div>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number" id="totalEstudiantes">0</div>
+            <div class="stat-label">Total Estudiantes</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="promedioGeneral">0.00</div>
+            <div class="stat-label">Promedio General</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="tasaAprobacion">0%</div>
+            <div class="stat-label">Tasa de Aprobación</div>
+        </div>
+    </div>
+    
+    <div style="margin-top: 30px;">
+        <h3 style="color: var(--primary-blue); margin-bottom: 20px;">Distribución de Rendimiento Académico</h3>
+        <div class="chart-container">
+            <canvas id="graficoEstadisticas"></canvas>
+        </div>
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #28a745;"></div>
+                <span>Excelente (4.5 - 5.0)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ffc107;"></div>
+                <span>Bueno (3.5 - 4.4)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ff6b35;"></div>
+                <span>Regular (2.5 - 3.4)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #dc3545;"></div>
+                <span>Bajo (0 - 2.4)</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title">📈 Rendimiento por Materia</div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Materia</th>
+                    <th>Promedio General</th>
+                    <th>Mejor Nota</th>
+                    <th>Peor Nota</th>
+                    <th>Aprobados</th>
+                </tr>
+            </thead>
+            <tbody id="tablaMaterias">
+                <tr>
+                    <td colspan="5" style="text-align: center;">Cargando datos...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'panel' %}">🏠 Inicio</a></li>
+            <li><a href="{% url 'gestion_estudiantes' %}" class="active">👨‍🎓 Estudiantes</a></li>
+            <li><a href="{% url 'gestion_docentes' %}">👨‍🏫 Docentes</a></li>
+            <li><a href="{% url 'asignar_docente_paralelo' %}">📚 Asignar Docente a Aula</a></li>
+        </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="card">
+            <div class="card-title">➕ Registrar Nuevo Estudiante</div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Carnet de Identidad (8 dígitos) - Será su usuario</label>
+                    <input type="text" name="carnet_identidad" required placeholder="Ej: 12345678" pattern="[0-9]{8}" maxlength="8">
+                    <small>⚠️ Este número será el usuario para iniciar sesión</small>
+                </div>
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" name="nombre_completo" required>
+                </div>
+                <div class="form-group">
+                    <label>Nombre del Tutor</label>
+                    <input type="text" name="nombre_tutor" required>
+                </div>
+                <div class="form-group">
+                    <label>Teléfono del Tutor</label>
+                    <input type="text" name="telefono_tutor" placeholder="Opcional">
+                </div>
+                <div class="form-group">
+                    <label>📚 Asignar a Aula (Paralelo)</label>
+                    <select name="paralelo_id" required>
+                        <option value="">-- Seleccione un aula --</option>
+                        <optgroup label="🏫 PRIMARIA">
+                            {% for p in paralelos_primaria %}
+                            <option value="{{ p.id }}">{{ p.nombre }}</option>
+                            {% endfor %}
+                        </optgroup>
+                        <optgroup label="🎓 SECUNDARIA">
+                            {% for p in paralelos_secundaria %}
+                            <option value="{{ p.id }}">{{ p.nombre }}</option>
+                            {% endfor %}
+                        </optgroup>
+                    </select>
+                    <small>⚠️ Seleccione el aula donde cursará el estudiante</small>
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">✅ Registrar Estudiante</button>
+            </form>
+        </div>
+        
+        <div class="card">
+            <div class="card-title">📋 Lista de Estudiantes por Aula</div>
+            
+            {% for paralelo in paralelos_primaria %}
+            <h3 style="margin-top: 20px; background: #e8f0fe; padding: 10px; border-radius: 8px;">🏫 {{ paralelo.nombre }}</h3>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>CI (Usuario)</th>
+                            <th>Nombre Completo</th>
+                            <th>Tutor</th>
+                            <th>Teléfono</th>
+                            <th>Contraseña</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for estudiante in estudiantes %}
+                            {% if estudiante.paralelo.id == paralelo.id %}
+                            <tr>
+                                <td><strong>{{ estudiante.carnet_identidad }}</strong></td>
+                                <td>{{ estudiante.nombre_completo }}</td>
+                                <td>{{ estudiante.nombre_tutor|default:"-" }}</td>
+                                <td>{{ estudiante.telefono_tutor|default:"-" }}</td>
+                                <td><code>estudiante123</code></td>
+                            </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endfor %}
+            
+            {% for paralelo in paralelos_secundaria %}
+            <h3 style="margin-top: 20px; background: #e8f0fe; padding: 10px; border-radius: 8px;">🎓 {{ paralelo.nombre }}</h3>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>CI (Usuario)</th>
+                            <th>Nombre Completo</th>
+                            <th>Tutor</th>
+                            <th>Teléfono</th>
+                            <th>Contraseña</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for estudiante in estudiantes %}
+                            {% if estudiante.paralelo.id == paralelo.id %}
+                            <tr>
+                                <td><strong>{{ estudiante.carnet_identidad }}</strong></td>
+                                <td>{{ estudiante.nombre_completo }}</td>
+                                <td>{{ estudiante.nombre_tutor|default:"-" }}</td>
+                                <td>{{ estudiante.telefono_tutor|default:"-" }}</td>
+                                <td><code>estudiante123</code></td>
+                            </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

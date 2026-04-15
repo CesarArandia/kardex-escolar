@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-title">➕ Crear Nueva Materia</div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>📖 Nombre de la Materia</label>
+            <input type="text" name="nombre" required placeholder="Ej: Matemáticas" style="width: 100%; padding: 10px;">
+        </div>
+        
+        <div class="form-group">
+            <label>🔢 Código de la Materia</label>
+            <input type="text" name="codigo" required placeholder="Ej: MAT001" style="width: 100%; padding: 10px;">
+            <small style="color: #666;">El código debe ser único</small>
+        </div>
+        
+        <div class="form-group">
+            <label>📝 Descripción (opcional)</label>
+            <textarea name="descripcion" rows="3" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd;"></textarea>
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-primary">✅ Crear Materia</button>
+            <a href="{% url 'asignar_materias' %}" class="btn btn-orange">⬅️ Volver</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

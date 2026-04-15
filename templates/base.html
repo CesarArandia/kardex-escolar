@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Kardex Escolar</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">
+                <img src="{% static 'images/logo-colegio.png' %}" alt="Logo" onerror="this.style.display='none'">
+                <span>📚 Colegio San Carlos</span>
+            </div>
+            <div class="navbar-menu">
+                <a href="{% url 'panel' %}">🏠 Inicio</a>
+                {% if user.rol == 'director' %}
+                    <a href="{% url 'gestion_estudiantes' %}">👨‍🎓 Estudiantes</a>
+                    <a href="{% url 'gestion_docentes' %}">👨‍🏫 Docentes</a>
+                    <a href="{% url 'asignar_materias' %}">📚 Asignar Materias</a>
+                    <a href="{% url 'asignar_estudiante_materia' %}">👨‍🎓 Asignar Estudiante</a>
+                    <a href="{% url 'asignar_docente_paralelo' %}">🏫 Asignar Docente a Aula</a>
+                    <a href="{% url 'gestion_paralelos' %}">📊 Paralelos</a>
+                    <a href="{% url 'calendario_actividades' %}">📅 Calendario</a>
+                    <a href="{% url 'estadisticas' %}">📈 Estadísticas</a>
+                    <div class="dropdown">
+                        <a href="#">📋 Reportes ▼</a>
+                        <div class="dropdown-content">
+                            <a href="{% url 'reporte_estudiantes' %}">📊 Reporte Estudiantes</a>
+                            <a href="{% url 'reporte_docentes' %}">👨‍🏫 Reporte Docentes</a>
+                        </div>
+                    </div>
+                {% endif %}
+                {% if user.rol == 'docente' %}
+                    <a href="{% url 'calificaciones_lista' %}">✏️ Calificar</a>
+                {% endif %}
+                {% if user.rol == 'estudiante' %}
+                    <a href="{% url 'mis_notas' %}">📖 Mis Notas</a>
+                {% endif %}
+                <div class="user-info">
+                    <div class="user-avatar">{{ user.username|first|upper }}</div>
+                    <span>{{ user.username }} ({{ user.get_rol_display }})</span>
+                </div>
+                <form method="post" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Cerrar Sesión</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+    
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}error{% else %}success{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </div>
+    
+    <script src="{% static 'js/dashboard.js' %}"></script>
+</body>
+</html>

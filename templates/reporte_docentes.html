@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-title">
+        👨‍🏫 Reporte de Registro de Docentes
+        <button onclick="window.print()" class="btn btn-orange" style="margin-left: auto;">🖨️ Imprimir</button>
+    </div>
+    
+    <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+        <div class="stat-card">
+            <div class="stat-number">{{ docentes|length }}</div>
+            <div class="stat-label">Total Docentes</div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h3>📅 Registros por Mes</h3>
+        <div class="table-container">
+            <table class="table">
+                <thead><tr><th>Mes</th><th>Cantidad Registrados</th></tr></thead>
+                <tbody>
+                    {% for registro in registros_por_mes %}
+                    <tr><td>{{ registro.mes|date:"F Y" }}</td><td><strong>{{ registro.total }}</strong> docentes</td></tr>
+                    {% empty %}
+                    <tr><td colspan="2">No hay registros</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h3>📋 Lista de Docentes Registrados</h3>
+        <div class="table-container">
+            <table class="table">
+                <thead><tr><th>Usuario</th><th>Nombre</th><th>Email</th><th>Fecha Registro</th></tr></thead>
+                <tbody>
+                    {% for docente in docentes %}
+                    <tr>
+                        <td>{{ docente.username }}</td>
+                        <td>{{ docente.first_name }} {{ docente.last_name }}</td>
+                        <td>{{ docente.email }}</td>
+                        <td>{{ docente.date_joined|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4">No hay docentes registrados</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

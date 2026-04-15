@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Panel de Control</h2>
+    
+    {% if user.rol == 'director' %}
+        <p>📊 Estadísticas:</p>
+        <ul>
+            <li>Estudiantes: {{ estudiantes_count }}</li>
+            <li>Docentes: {{ docentes_count }}</li>
+            <li>Materias: {{ materias_count }}</li>
+        </ul>
+        <a href="{% url 'gestion_estudiantes' %}" class="btn">Gestionar Estudiantes</a>
+        
+    {% elif user.rol == 'docente' %}
+        <h3>Mis Materias</h3>
+        <ul>
+        {% for materia in materias %}
+            <li>{{ materia.nombre }} ({{ materia.codigo }})</li>
+        {% empty %}
+            <li>No tienes materias asignadas</li>
+        {% endfor %}
+        </ul>
+        
+    {% elif user.rol == 'estudiante' %}
+        <h3>Mis Calificaciones</h3>
+        {% if error %}
+            <p style="color: red;">{{ error }}</p>
+        {% else %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Materia</th>
+                        <th>Parcial 1</th>
+                        <th>Parcial 2</th>
+                        <th>Parcial 3</th>
+                        <th>Final</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for nota in notas %}
+                    <tr>
+                        <td>{{ nota.materia.nombre }}</td>
+                        <td>{{ nota.nota_parcial1 }}</td>
+                        <td>{{ nota.nota_parcial2 }}</td>
+                        <td>{{ nota.nota_parcial3 }}</td>
+                        <td><strong>{{ nota.nota_final|floatformat:2 }}</strong></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">No hay calificaciones registradas</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

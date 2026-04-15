@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-title">
+        👨‍🎓 Asignar Estudiantes a Materias
+    </div>
+    
+    <div class="stats-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="card">
+            <h3>➕ Nueva Asignación</h3>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>👨‍🎓 Seleccionar Estudiante</label>
+                    <select name="estudiante_id" required style="width: 100%; padding: 10px;">
+                        <option value="">-- Seleccione un estudiante --</option>
+                        {% for estudiante in estudiantes %}
+                        <option value="{{ estudiante.id }}">
+                            {{ estudiante.nombre_completo }} (CI: {{ estudiante.carnet_identidad }}) - {{ estudiante.paralelo.nombre|default:"Sin paralelo" }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>📚 Seleccionar Materia</label>
+                    <select name="materia_id" required style="width: 100%; padding: 10px;">
+                        <option value="">-- Seleccione una materia --</option>
+                        {% for materia in materias %}
+                        <option value="{{ materia.id }}">
+                            {{ materia.nombre }} ({{ materia.codigo }}) - Docente: {{ materia.docente.first_name|default:"Sin asignar" }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">✅ Asignar Estudiante</button>
+            </form>
+        </div>
+        
+        <div class="card">
+            <h3>📊 Resumen</h3>
+            <div class="stats-grid" style="grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="stat-card">
+                    <div class="stat-number">{{ estudiantes|length }}</div>
+                    <div class="stat-label">Estudiantes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ materias|length }}</div>
+                    <div class="stat-label">Materias</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title">📋 Asignaciones Actuales</div>
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Estudiante</th>
+                    <th>CI</th>
+                    <th>Paralelo</th>
+                    <th>Materias Asignadas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for estudiante in estudiantes %}
+                <tr>
+                    <td><strong>{{ estudiante.nombre_completo }}</strong></td>
+                    <td>{{ estudiante.carnet_identidad }}</td>
+                    <td>{{ estudiante.paralelo.nombre|default:"-" }}</td>
+                    <td>
+                        {% for materia in materias %}
+                            {% with key=estudiante.id|stringformat:"s_"|add:materia.id|stringformat:"s" %}
+                                {% if key in asignaciones %}
+                                    <span style="display: inline-block; background: #e8f5e9; padding: 2px 8px; margin: 2px; border-radius: 10px;">{{ materia.nombre }}</span>
+                                {% endif %}
+                            {% endwith %}
+                        {% endfor %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">No hay estudiantes registrados</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
